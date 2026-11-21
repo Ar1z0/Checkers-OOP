@@ -133,4 +133,27 @@ class GameTest {
 
         assertThrows(IllegalStateException.class, () -> game.play(anyMove));
     }
+
+    @Test
+    void longShuffleWithoutProgressEndsInDraw() {
+        Board board = TestBoards.of(
+                TestBoards.empty(),
+                TestBoards.empty(),
+                TestBoards.empty(),
+                TestBoards.empty(),
+                TestBoards.empty(),
+                TestBoards.empty(),
+                TestBoards.empty(),
+                "W......B");
+        Game game = new Game(board, Color.WHITE);
+
+        int guard = 0;
+        while (!game.isFinished() && guard < 200) {
+            game.play(game.legalMoves().get(0));
+            guard++;
+        }
+
+        assertEquals(GameStatus.DRAW, game.status());
+        assertEquals(Game.DRAW_PLY_LIMIT, game.ply());
+    }
 }
