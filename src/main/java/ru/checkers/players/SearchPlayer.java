@@ -9,11 +9,13 @@ import ru.checkers.model.Color;
 import ru.checkers.model.Move;
 import ru.checkers.model.Piece;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Бот с перебором вариантов на несколько полуходов. Оценивает материал:
- * простая шашка 1, дамка 3.
+ * простая шашка 1, дамка 3. Сначала пробует взятия и превращения,
+ * лишние ветки отсекает альфа-бетой.
  */
 public final class SearchPlayer implements Player {
 
@@ -41,33 +43,51 @@ public final class SearchPlayer implements Player {
 
         Move best = legalMoves.get(0);
         int bestScore = Integer.MIN_VALUE;
+        int alpha = Integer.MIN_VALUE + 1;
+        int beta = Integer.MAX_VALUE;
 
-        for (Move move : legalMoves) {
+        for (Move move : ordered(legalMoves)) {
             Game next = game.copy();
             next.play(move);
-            int score = -minimax(next, depth - 1);
+            int score = -minimax(next, depth - 1, -beta, -alpha);
             if (score > bestScore) {
                 bestScore = score;
                 best = move;
             }
+            if (score > alpha) alpha = score;
         }
         return best;
     }
 
-    // negamax: оценка всегда с точки зрения того, чей ход
-    private int minimax(Game game, int depth) {
+    // если ветка уже хуже найденного, дальше не идём
+    private int minimax(Game game, int depth, int alpha, int beta) {
         if (depth == 0 || game.isFinished()) {
             return evaluate(game);
         }
 
-        int best = Integer.MIN_VALUE;
-        for (Move move : game.legalMoves()) {
+        int best = Integer.MIN_VALUE + 1;
+        for (Move move : ordered(game.legalMoves())) {
             Game next = game.copy();
             next.play(move);
-            int score = -minimax(next, depth - 1);
+            int score = -minimax(next, depth - 1, -beta, -alpha);
             if (score > best) best = score;
+            if (best > alpha) alpha = best;
+            if (alpha >= beta) break;
         }
         return best;
+    }
+
+    // сначала взятия (чем больше побитых, тем раньше), потом превращения
+    private List<Move> ordered(List<Move> moves) {
+        List<Move> sorted = new ArrayList<>(moves);
+        sorted.sort((a, b) -> Integer.compare(orderScore(b), orderScore(a)));
+        return sorted;
+    }
+
+    private int orderScore(Move move) {
+        int score = move.capturedCount() * 10;
+        if (move.isPromotion()) score += 5;
+        return score;
     }
 
     // победа и ничья важнее материала
