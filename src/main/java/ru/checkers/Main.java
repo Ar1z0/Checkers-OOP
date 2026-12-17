@@ -5,7 +5,7 @@ import ru.checkers.game.Match;
 import ru.checkers.game.Player;
 import ru.checkers.model.Board;
 import ru.checkers.model.Color;
-import ru.checkers.players.RandomPlayer;
+import ru.checkers.players.SearchPlayer;
 import ru.checkers.rules.RuleVariant;
 import ru.checkers.rules.Rules;
 import ru.checkers.ui.ConsoleView;
@@ -19,8 +19,6 @@ import java.util.Scanner;
  * Главный класс: меню, запуск партии, журнал.
  */
 public final class Main {
-
-    private static final long DEFAULT_SEED = 42L;
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
@@ -58,19 +56,17 @@ public final class Main {
 
     private static void humanVsBot(Scanner scanner, GameView view) {
         RuleVariant variant = askVariant(scanner);
-        long seed = askSeed(scanner);
 
         Player white = new HumanPlayer("человек", view);
-        Player black = new RandomPlayer("бот", seed);
+        Player black = new SearchPlayer("бот с перебором", 3);
         runMatch(white, black, view, variant);
     }
 
     private static void botVsBot(Scanner scanner, GameView view) {
         RuleVariant variant = askVariant(scanner);
-        long seed = askSeed(scanner);
 
-        Player white = new RandomPlayer("бот-белые", seed);
-        Player black = new RandomPlayer("бот-чёрные", seed);
+        Player white = new SearchPlayer("бот-белые", 3);
+        Player black = new SearchPlayer("бот-чёрные", 3);
         runMatch(white, black, view, variant);
     }
 
@@ -99,18 +95,5 @@ public final class Main {
         System.out.print("Правила (1 — русские, 2 — международные): ");
         String line = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
         return line.equals("2") ? RuleVariant.INTERNATIONAL : RuleVariant.RUSSIAN;
-    }
-
-    private static long askSeed(Scanner scanner) {
-        System.out.print("Зерно генератора (Enter — " + DEFAULT_SEED + "): ");
-
-        String line = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
-        if (line.isEmpty()) return DEFAULT_SEED;
-
-        try {
-            return Long.parseLong(line);
-        } catch (NumberFormatException e) {
-            return DEFAULT_SEED;
-        }
     }
 }
