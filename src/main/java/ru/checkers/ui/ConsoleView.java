@@ -30,20 +30,25 @@ public final class ConsoleView implements GameView {
     // доска с буквами вертикалей и номерами горизонталей
     @Override
     public void printBoard(Board board) {
-        System.out.println("    a b c d e f g h");
+        int side = board.side();
+        StringBuilder header = new StringBuilder("   ");
+        for (int col = 0; col < side; col++) {
+            header.append(' ').append((char) ('a' + col));
+        }
+        System.out.println(header);
 
-        for (int row = 0; row < Cell.SIZE; row++) {
+        for (int row = 0; row < side; row++) {
             StringBuilder line = new StringBuilder();
-            line.append(' ').append(Cell.SIZE - row).append("  ");
+            line.append(' ').append(side - row).append("  ");
 
-            for (int col = 0; col < Cell.SIZE; col++) {
-                Piece piece = board.get(new Cell(row, col));
+            for (int col = 0; col < side; col++) {
+                Piece piece = board.get(board.cell(row, col));
                 line.append(piece == null ? '.' : piece.symbol()).append(' ');
             }
-            line.append(' ').append(Cell.SIZE - row);
+            line.append(' ').append(side - row);
             System.out.println(line);
         }
-        System.out.println("    a b c d e f g h");
+        System.out.println(header);
     }
 
     @Override
@@ -69,14 +74,27 @@ public final class ConsoleView implements GameView {
 
     @Override
     public Move askMove(List<Move> legalMoves) {
+        return askMove(null, legalMoves);
+    }
+
+    @Override
+    public Move askMove(Game game, List<Move> legalMoves) {
         while (true) {
             System.out.println("Допустимые ходы:");
             for (int i = 0; i < legalMoves.size(); i++) {
                 System.out.printf("  %d) %s%n", i + 1, legalMoves.get(i));
             }
+            if (game != null && game.canUndo()) {
+                System.out.println("  u — отменить свой последний ход");
+            }
             System.out.print("Номер хода: ");
 
             String line = scanner.hasNextLine() ? scanner.nextLine().trim() : "";
+            if (game != null && line.equalsIgnoreCase("u")) {
+                if (game.canUndo()) return null;
+                System.out.println("Отменять нечего.");
+                continue;
+            }
             try {
                 int index = Integer.parseInt(line);
                 if (index >= 1 && index <= legalMoves.size()) {

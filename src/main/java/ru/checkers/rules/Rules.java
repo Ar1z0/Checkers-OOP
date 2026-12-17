@@ -9,19 +9,30 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Правила ходов. Бить обязательно, а из нескольких цепочек разрешена только
- * самая длинная — правило большинства из русских шашек.
+ * Правила ходов на одном движке. В русских шашках бой берется самый длинный,
+ * в международных можно выбрать любой бой, но бить всё равно обязательно.
  */
 public final class Rules {
 
     private final CaptureFinder captureFinder;
+    private final RuleVariant variant;
 
     public Rules() {
-        this(new CaptureFinder());
+        this(RuleVariant.RUSSIAN);
+    }
+
+    public Rules(RuleVariant variant) {
+        this.variant = variant;
+        this.captureFinder = new CaptureFinder(variant);
     }
 
     public Rules(CaptureFinder captureFinder) {
         this.captureFinder = captureFinder;
+        this.variant = RuleVariant.RUSSIAN;
+    }
+
+    public RuleVariant variant() {
+        return variant;
     }
 
     /** Что вообще можно сходить в этой позиции. */
@@ -33,7 +44,8 @@ public final class Rules {
             captures.addAll(captureFinder.captureChains(board, cell));
         }
         if (!captures.isEmpty()) {
-            return longest(captures);
+            // правило большинства есть только в русских шашках
+            return variant == RuleVariant.RUSSIAN ? longest(captures) : captures;
         }
 
         // если бить нечем — обычные ходы

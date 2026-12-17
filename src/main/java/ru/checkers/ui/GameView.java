@@ -23,6 +23,11 @@ public interface GameView {
 
     Move askMove(List<Move> legalMoves);
 
+    /** То же самое, но с возможностью отменить последний ход. */
+    default Move askMove(Game game, List<Move> legalMoves) {
+        return askMove(legalMoves);
+    }
+
     void print(String text);
 
     String describe(GameStatus status);

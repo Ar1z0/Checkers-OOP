@@ -14,24 +14,34 @@ import java.util.List;
  */
 public final class CaptureFinder {
 
+    private final RuleVariant variant;
+
+    public CaptureFinder() {
+        this(RuleVariant.RUSSIAN);
+    }
+
+    public CaptureFinder(RuleVariant variant) {
+        this.variant = variant;
+    }
+
     public List<Move> captureChains(Board board, Cell from) {
         List<Move> chains = new ArrayList<>();
         Piece piece = board.get(from);
         if (piece == null) return chains;
 
-        search(board, piece, from, from, new ArrayList<>(), chains);
+        search(board, piece, from, from, new ArrayList<>(), false, chains);
         return chains;
     }
 
     // в captured накапливаем жертв, в out складываем готовые цепочки
     private void search(Board board, Piece piece, Cell start, Cell current,
-                        List<Cell> captured, List<Move> out) {
+                        List<Cell> captured, boolean promoted, List<Move> out) {
         List<Move> steps = piece.captureSteps(board, current);
 
         // бить больше нечем — то, что накопили, и есть целый ход
         if (steps.isEmpty()) {
             if (!captured.isEmpty()) {
-                boolean promotion = Piece.isPromotionRow(piece.getColor(), current);
+                boolean promotion = promoted || Piece.isPromotionRow(piece.getColor(), current);
                 out.add(new Move(start, current, captured, promotion));
             }
             return;
@@ -44,10 +54,19 @@ public final class CaptureFinder {
             Board next = board.copy();
             next.remove(current);
             next.remove(victim);
-            next.place(step.to(), piece);
+
+            Piece moved = piece;
+            boolean becameKing = promoted;
+            // в международных шашках шашка превращается сразу и бьёт уже как дамка
+            if (variant == RuleVariant.INTERNATIONAL && !moved.isKing()
+                    && Piece.isPromotionRow(moved.getColor(), step.to())) {
+                moved = moved.promote();
+                becameKing = true;
+            }
+            next.place(step.to(), moved);
 
             captured.add(victim);
-            search(next, piece, start, step.to(), captured, out);
+            search(next, moved, start, step.to(), captured, becameKing, out);
             captured.remove(captured.size() - 1);
         }
     }

@@ -2,6 +2,7 @@ package ru.checkers.ui;
 
 import ru.checkers.game.Game;
 import ru.checkers.game.Player;
+import ru.checkers.model.Color;
 import ru.checkers.model.Move;
 
 import java.util.List;
@@ -28,6 +29,19 @@ public final class HumanPlayer implements Player {
     @Override
     public Move chooseMove(Game game, List<Move> legalMoves) {
         view.printPosition(game);
-        return view.askMove(legalMoves);
+        Move move = view.askMove(game, legalMoves);
+        if (move == null) {
+            Color me = game.turn();
+            if (game.undoTo(me)) {
+                view.print("Ход отменён.");
+            } else if (game.canUndo()) {
+                // ходов этого игрока ещё не было — отменяем последний ход соперника
+                game.undo();
+                view.print("Ход отменён.");
+            } else {
+                view.print("Отменять нечего.");
+            }
+        }
+        return move;
     }
 }

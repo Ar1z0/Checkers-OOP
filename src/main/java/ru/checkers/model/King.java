@@ -35,8 +35,8 @@ public final class King extends Piece {
         for (int[] d : Man.DIAGONALS) {
             int row = from.row() + d[0];
             int col = from.col() + d[1];
-            while (Cell.inside(row, col)) {
-                Cell to = new Cell(row, col);
+            while (board.inside(row, col)) {
+                Cell to = board.cell(row, col);
                 if (!board.isEmpty(to)) break;
 
                 moves.add(new Move(from, to, List.of(), false));
@@ -58,8 +58,8 @@ public final class King extends Piece {
             // за побитой шашкой можно встать на любое свободное поле
             int row = victim.row() + d[0];
             int col = victim.col() + d[1];
-            while (Cell.inside(row, col)) {
-                Cell landing = new Cell(row, col);
+            while (board.inside(row, col)) {
+                Cell landing = board.cell(row, col);
                 if (!board.isEmpty(landing)) break;
 
                 moves.add(new Move(from, landing, List.of(victim), false));
@@ -75,8 +75,8 @@ public final class King extends Piece {
         int row = from.row() + d[0];
         int col = from.col() + d[1];
 
-        while (Cell.inside(row, col)) {
-            Cell cell = new Cell(row, col);
+        while (board.inside(row, col)) {
+            Cell cell = board.cell(row, col);
             if (!board.isEmpty(cell)) {
                 return board.hasEnemy(cell, getColor()) ? cell : null;
             }

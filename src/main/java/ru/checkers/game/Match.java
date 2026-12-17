@@ -48,6 +48,10 @@ public final class Match {
         while (!game.isFinished() && game.ply() < maxPlies) {
             Player mover = game.turn() == Color.WHITE ? white : black;
             Move move = mover.chooseMove(game, game.legalMoves());
+            if (move == null) {
+                // человек отменил ход — пересчитаем очередь заново
+                continue;
+            }
 
             List<Event> events = game.play(move);
             log.addAll(events);

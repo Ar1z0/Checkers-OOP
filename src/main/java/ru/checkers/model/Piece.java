@@ -34,7 +34,7 @@ public abstract class Piece {
 
     /** Последний ряд своего цвета — там шашка становится дамкой. */
     public static boolean isPromotionRow(Color color, Cell cell) {
-        return color == Color.WHITE ? cell.row() == 0 : cell.row() == Cell.SIZE - 1;
+        return color == Color.WHITE ? cell.row() == 0 : cell.row() == cell.size() - 1;
     }
 
     @Override

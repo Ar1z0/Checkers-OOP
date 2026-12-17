@@ -16,20 +16,21 @@ public final class TestBoards {
     }
 
     public static Board of(String... rows) {
-        if (rows.length != Cell.SIZE) {
-            throw new IllegalArgumentException("Нужно ровно 8 строк, получено " + rows.length);
+        int size = rows.length;
+        if (size != 8 && size != 10) {
+            throw new IllegalArgumentException("Нужно 8 или 10 строк, получено " + size);
         }
 
-        Board board = new Board();
-        for (int row = 0; row < Cell.SIZE; row++) {
+        Board board = new Board(size);
+        for (int row = 0; row < size; row++) {
             String line = rows[row];
-            if (line.length() != Cell.SIZE) {
-                throw new IllegalArgumentException("Строка " + row + " должна быть длиной 8");
+            if (line.length() != size) {
+                throw new IllegalArgumentException("Строка " + row + " должна быть длиной " + size);
             }
 
-            for (int col = 0; col < Cell.SIZE; col++) {
+            for (int col = 0; col < size; col++) {
                 char symbol = line.charAt(col);
-                Cell cell = new Cell(row, col);
+                Cell cell = board.cell(row, col);
                 switch (symbol) {
                     case 'w' -> board.place(cell, new Man(Color.WHITE));
                     case 'b' -> board.place(cell, new Man(Color.BLACK));
